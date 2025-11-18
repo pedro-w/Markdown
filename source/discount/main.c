@@ -100,12 +100,13 @@ free_it(char *object, void *ctx)
 }
 
 char *
-external_codefmt(char *src, int len, char *lang)
+external_codefmt(const char *src, int len, void* pvoid)
 {
     int extra = 0;
-    int i, x;
+    int i;
+    size_t x;
     char *res;
-
+    char *lang = (char*) pvoid;
     if ( lang == 0 )
 	lang = "generic_code";
 
@@ -121,17 +122,16 @@ external_codefmt(char *src, int len, char *lang)
 	/* out of memory?  drat! */
 	return 0;
 
-    sprintf(res, "<pre><code class=\"%s\">\n", lang);
-    x = strlen(res);
+    x = sprintf(res, "<pre><code class=\"%s\">\n", lang);
     for ( i=0; i < len; i++ ) {
 	switch (src[i]) {
-	case '&':   strcpy(&src[x], "&amp;");
+	case '&':   memcpy(&res[x], "&amp;", 5);
 		    x += 5 /*strlen(&amp;)*/ ;
 		    break;
-	case '<':   strcpy(&src[x], "&lt;");
+	case '<':   memcpy(&res[x], "&lt;", 4);
 		    x += 4 /*strlen(&lt;)*/ ;
 		    break;
-	case '>':   strcpy(&src[x], "&gt;");
+	case '>':   memcpy(&res[x], "&gt;", 4);
 		    x += 4 /*strlen(&gt;)*/ ;
 		    break;
 	default:    res[x++] = src[i];
